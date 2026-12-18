@@ -97,6 +97,7 @@
             <el-checkbox value="project">项目</el-checkbox>
             <el-checkbox value="employee">员工</el-checkbox>
             <el-checkbox value="warehouse">仓库</el-checkbox>
+            <el-checkbox value="store">门店</el-checkbox>
             <el-checkbox value="bank_account">银行</el-checkbox>
           </el-checkbox-group>
         </el-form-item>
@@ -142,13 +143,15 @@ const loadAccounts = async () => {
 const buildTree = (list) => {
   const map = {}
   const roots = []
-  list.forEach(a => { map[a.code] = { ...a, children: [] } })
-  list.forEach(a => {
-    if (a.parent_code && map[a.parent_code]) map[a.parent_code].children.push(map[a.code])
-    else if (!a.parent_code) roots.push(map[a.code])
+  const nodes = list.map(a => ({ ...a, children: [] }))
+  nodes.forEach(n => { if (!map[n.code]) map[n.code] = n })
+  nodes.forEach(n => {
+    if (map[n.code] !== n) return
+    if (n.parent_code && map[n.parent_code]) map[n.parent_code].children.push(n)
+    else roots.push(n)
   })
   const clean = (nodes) => nodes.forEach(n => {
-    if (n.children.length === 0) delete n.children
+    if (!n.children || n.children.length === 0) delete n.children
     else clean(n.children)
   })
   clean(roots)

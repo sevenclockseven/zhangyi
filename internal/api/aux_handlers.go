@@ -154,7 +154,7 @@ func exportAuxItems(db *gorm.DB) gin.HandlerFunc {
 					quoteCSV(extra["department"]), quoteCSV(extra["phone"]),
 					quoteCSV(extra["memo"]), boolStatus(item.IsActive)))
 			}
-		case "warehouse":
+		case "warehouse", "store":
 			buf.WriteString("编码,名称,地址,备注,状态\n")
 			for _, item := range items {
 				extra := parseExtra(item.Extra)
@@ -322,7 +322,7 @@ func importAuxItems(db *gorm.DB) gin.HandlerFunc {
 				if len(fields) > 4 {
 					extra["memo"] = fields[4]
 				}
-			case "warehouse":
+			case "warehouse", "store":
 				if len(fields) > 2 {
 					extra["address"] = fields[2]
 				}
@@ -350,22 +350,50 @@ func importAuxItems(db *gorm.DB) gin.HandlerFunc {
 					extra["category"] = fields[2]
 				}
 			case "fixed_asset":
-			if len(fields) > 2 { extra["original_value"] = fields[2] }
-			if len(fields) > 3 { extra["accumulated_depreciation"] = fields[3] }
-			if len(fields) > 4 { extra["net_value"] = fields[4] }
-			if len(fields) > 5 { extra["depreciation_method"] = fields[5] }
-			if len(fields) > 6 { extra["useful_life"] = fields[6] }
-			if len(fields) > 7 { extra["residual_rate"] = fields[7] }
-			if len(fields) > 8 { extra["department"] = fields[8] }
-			if len(fields) > 9 { extra["location"] = fields[9] }
-		case "vat_detail":
-			if len(fields) > 2 { extra["input_vat"] = fields[2] }
-			if len(fields) > 3 { extra["output_vat"] = fields[3] }
-			if len(fields) > 4 { extra["paid_vat"] = fields[4] }
-			if len(fields) > 5 { extra["input_vat_transfer"] = fields[5] }
-		case "cost_object":
-			if len(fields) > 2 { extra["cost_center"] = fields[2] }
-			if len(fields) > 3 { extra["product_order"] = fields[3] }
+				if len(fields) > 2 {
+					extra["original_value"] = fields[2]
+				}
+				if len(fields) > 3 {
+					extra["accumulated_depreciation"] = fields[3]
+				}
+				if len(fields) > 4 {
+					extra["net_value"] = fields[4]
+				}
+				if len(fields) > 5 {
+					extra["depreciation_method"] = fields[5]
+				}
+				if len(fields) > 6 {
+					extra["useful_life"] = fields[6]
+				}
+				if len(fields) > 7 {
+					extra["residual_rate"] = fields[7]
+				}
+				if len(fields) > 8 {
+					extra["department"] = fields[8]
+				}
+				if len(fields) > 9 {
+					extra["location"] = fields[9]
+				}
+			case "vat_detail":
+				if len(fields) > 2 {
+					extra["input_vat"] = fields[2]
+				}
+				if len(fields) > 3 {
+					extra["output_vat"] = fields[3]
+				}
+				if len(fields) > 4 {
+					extra["paid_vat"] = fields[4]
+				}
+				if len(fields) > 5 {
+					extra["input_vat_transfer"] = fields[5]
+				}
+			case "cost_object":
+				if len(fields) > 2 {
+					extra["cost_center"] = fields[2]
+				}
+				if len(fields) > 3 {
+					extra["product_order"] = fields[3]
+				}
 
 			}
 

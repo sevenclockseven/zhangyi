@@ -75,6 +75,7 @@ func createVoucher(db *gorm.DB) gin.HandlerFunc {
 				AuxEmployee  *uint   `json:"aux_employee_id"`
 				AuxWarehouse *uint   `json:"aux_warehouse_id"`
 				AuxBank      *uint   `json:"aux_bank_account_id"`
+				AuxStore     *uint   `json:"aux_store_id"`
 				AuxFixed     *uint   `json:"aux_fixed_asset_id"`
 				AuxVat       *uint   `json:"aux_vat_detail_id"`
 				AuxCost      *uint   `json:"aux_cost_object_id"`
@@ -143,6 +144,7 @@ func createVoucher(db *gorm.DB) gin.HandlerFunc {
 				AuxEmployeeID:    item.AuxEmployee,
 				AuxWarehouseID:   item.AuxWarehouse,
 				AuxBankAccountID: item.AuxBank,
+				AuxStoreID:       item.AuxStore,
 				AuxFixedAssetID:  item.AuxFixed,
 				AuxVatDetailID:   item.AuxVat,
 				AuxCostObjectID:  item.AuxCost,
@@ -209,6 +211,7 @@ func updateVoucher(db *gorm.DB) gin.HandlerFunc {
 				AuxEmployee  *uint   `json:"aux_employee_id"`
 				AuxWarehouse *uint   `json:"aux_warehouse_id"`
 				AuxBank      *uint   `json:"aux_bank_account_id"`
+				AuxStore     *uint   `json:"aux_store_id"`
 				AuxFixed     *uint   `json:"aux_fixed_asset_id"`
 				AuxVat       *uint   `json:"aux_vat_detail_id"`
 				AuxCost      *uint   `json:"aux_cost_object_id"`
@@ -275,6 +278,7 @@ func updateVoucher(db *gorm.DB) gin.HandlerFunc {
 					AuxEmployeeID:    item.AuxEmployee,
 					AuxWarehouseID:   item.AuxWarehouse,
 					AuxBankAccountID: item.AuxBank,
+					AuxStoreID:       item.AuxStore,
 					AuxFixedAssetID:  item.AuxFixed,
 					AuxVatDetailID:   item.AuxVat,
 					AuxCostObjectID:  item.AuxCost,
@@ -660,11 +664,11 @@ func detectVoucherGaps(db *gorm.DB) gin.HandlerFunc {
 		}
 
 		c.JSON(http.StatusOK, gin.H{
-			"period":    period,
-			"total":     maxSeq,
-			"count":     len(numbers),
-			"gaps":      gaps,
-			"has_gaps":  len(gaps) > 0,
+			"period":   period,
+			"total":    maxSeq,
+			"count":    len(numbers),
+			"gaps":     gaps,
+			"has_gaps": len(gaps) > 0,
 		})
 	}
 }

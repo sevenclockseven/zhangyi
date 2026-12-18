@@ -324,6 +324,7 @@ const auxFieldMap = {
   project: 'aux_project_id',
   employee: 'aux_employee_id',
   warehouse: 'aux_warehouse_id',
+  store: 'aux_store_id',
   bank_account: 'aux_bank_account_id',
   cash_flow: 'cash_flow_id',
   fixed_asset: 'aux_fixed_asset_id',
@@ -337,6 +338,7 @@ const auxLabelMap = {
   project: '项目',
   employee: '员工',
   warehouse: '仓库',
+  store: '门店',
   bank_account: '银行账号',
   cash_flow: '现金流量项目',
   fixed_asset: '固定资产',
@@ -415,6 +417,7 @@ const navigateVoucher = async (direction) => {
           aux_project_id: i.aux_project_id || null,
           aux_employee_id: i.aux_employee_id || null,
           aux_warehouse_id: i.aux_warehouse_id || null,
+          aux_store_id: i.aux_store_id || null,
           aux_bank_account_id: i.aux_bank_account_id || null,
           cash_flow_id: i.cash_flow_id || null,
           aux_fixed_asset_id: i.aux_fixed_asset_id || null,
@@ -550,6 +553,7 @@ const editVoucher = async (row) => {
         aux_project_id: i.aux_project_id || null,
         aux_employee_id: i.aux_employee_id || null,
         aux_warehouse_id: i.aux_warehouse_id || null,
+        aux_store_id: i.aux_store_id || null,
         aux_bank_account_id: i.aux_bank_account_id || null,
         cash_flow_id: i.cash_flow_id || null,
         aux_fixed_asset_id: i.aux_fixed_asset_id || null,
@@ -646,7 +650,7 @@ const newItem = () => ({
   account_id: null, account_code: '', account_name: '', debit: 0, credit: 0, memo: '',
   aux_customer_id: null, aux_supplier_id: null, aux_department_id: null,
   aux_project_id: null, aux_employee_id: null, aux_warehouse_id: null,
-  aux_bank_account_id: null, cash_flow_id: null,
+  aux_store_id: null, aux_bank_account_id: null, cash_flow_id: null,
   aux_fixed_asset_id: null, aux_vat_detail_id: null, aux_cost_object_id: null
 })
 
@@ -768,6 +772,7 @@ const formatAuxDisplay = (item) => {
   if (item.aux_project_id) { const i = auxItemsCache.value.project?.find(x => x.id === item.aux_project_id); if (i) parts.push('项目:' + i.name) }
   if (item.aux_employee_id) { const i = auxItemsCache.value.employee?.find(x => x.id === item.aux_employee_id); if (i) parts.push('员工:' + i.name) }
   if (item.aux_warehouse_id) { const i = auxItemsCache.value.warehouse?.find(x => x.id === item.aux_warehouse_id); if (i) parts.push('仓库:' + i.name) }
+  if (item.aux_store_id) { const i = auxItemsCache.value.store?.find(x => x.id === item.aux_store_id); if (i) parts.push('门店:' + i.name) }
   if (item.aux_bank_account_id) { const i = auxItemsCache.value.bank_account?.find(x => x.id === item.aux_bank_account_id); if (i) parts.push('银行:' + i.name) }
   return parts.join(', ') || '—'
 }
@@ -814,7 +819,7 @@ const loadFromTemplate = (tpl) => {
       account_name: i.account_name || '', debit: 0, credit: 0, memo: i.memo || '',
       aux_customer_id: null, aux_supplier_id: null, aux_department_id: null,
       aux_project_id: null, aux_employee_id: null, aux_warehouse_id: null,
-      aux_bank_account_id: null, cash_flow_id: null,
+      aux_store_id: null, aux_bank_account_id: null, cash_flow_id: null,
       aux_fixed_asset_id: null, aux_vat_detail_id: null, aux_cost_object_id: null
     }))
     ElMessage.success(`已加载模板: ${tpl.name}`)

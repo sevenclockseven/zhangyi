@@ -83,6 +83,21 @@ func createAccount(db *gorm.DB) gin.HandlerFunc {
 		account.BookID = uint(bid)
 		account.IsSystem = false
 
+		account.Code = strings.TrimSpace(account.Code)
+		if account.Code == "" {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "科目编码不能为空"})
+			return
+		}
+
+		var dupCount int64
+		db.Model(&models.Account{}).
+			Where("book_id = ? AND code = ?", account.BookID, account.Code).
+			Count(&dupCount)
+		if dupCount > 0 {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "科目编码已存在"})
+			return
+		}
+
 		// Auto detect level and parent
 		if account.Level == 0 {
 			account.Level = len(strings.Split(account.Code, "."))
@@ -195,7 +210,7 @@ func syncTemplate(db *gorm.DB) gin.HandlerFunc {
 		}
 
 		industries := strings.Split(book.Industry, ",")
-		if err := services.SyncTemplateUpdates(db, book.ID, templateDir(), industries); err != nil {
+		if err := services.SyncTemplateUpdates(db, book.ID, templateDir(), industries, book.TaxpayerType, book.AccountingStandard); err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "同步模板失败: " + err.Error()})
 			return
 		}

@@ -13,6 +13,7 @@
           <el-tab-pane label="项目" name="project" />
           <el-tab-pane label="员工" name="employee" />
           <el-tab-pane label="仓库" name="warehouse" />
+          <el-tab-pane label="门店" name="store" />
           <el-tab-pane label="银行" name="bank_account" />
         </el-tabs>
 
@@ -83,7 +84,7 @@
                 <template #default="{ row }">{{ getExtra(row, 'phone') }}</template>
               </el-table-column>
             </template>
-            <template v-if="auxType === 'warehouse'">
+            <template v-if="auxType === 'warehouse' || auxType === 'store'">
               <el-table-column label="地址" min-width="180">
                 <template #default="{ row }">{{ getExtra(row, 'address') }}</template>
               </el-table-column>
@@ -421,8 +422,8 @@
           </el-form-item>
         </template>
 
-        <!-- Warehouse -->
-        <template v-if="auxType === 'warehouse'">
+        <!-- Warehouse / Store -->
+        <template v-if="auxType === 'warehouse' || auxType === 'store'">
           <el-form-item label="地址">
             <el-input v-model="editForm.extra.address" />
           </el-form-item>
@@ -522,7 +523,7 @@ const editForm = ref({ code: '', name: '', extra: {} })
 
 const auxLabel = computed(() => ({
   customer: '客户', supplier: '供应商', department: '部门',
-  project: '项目', employee: '员工', warehouse: '仓库', bank_account: '银行账号'
+  project: '项目', employee: '员工', warehouse: '仓库', store: '门店', bank_account: '银行账号'
 }[auxType.value] || ''))
 
 const importUrl = computed(() => `/api/books/${currentBook.value}/aux/${auxType.value}/import`)
@@ -540,7 +541,7 @@ const defaultExtra = () => {
       return { status: '进行中', start_date: '', end_date: '', memo: '' }
     case 'employee':
       return { department: '', phone: '', memo: '' }
-    case 'warehouse':
+    case 'warehouse': case 'store':
       return { address: '', memo: '' }
     case 'bank_account':
       return { account_number: '', bank_name: '', account_holder: '', address: '', memo: '' }
@@ -806,6 +807,7 @@ const downloadTemplate = () => {
     project: '编码,名称,状态,开始日期,结束日期,备注\nXM01,示例项目,进行中,2026-01-01,,测试项目',
     employee: '编码,名称,部门,电话,备注\nYG01,张三,BM01,13800000000,',
     warehouse: '编码,名称,地址,备注\nCK01,主仓库,,',
+    store: '编码,名称,地址,备注\nMD01,总店,,',
     bank_account: '编码,名称,账号,开户行,户主,地址,备注\nYH01,工行基本户,1234567890,工商银行,,,'
   }
   const csv = '\uFEFF' + (templates[auxType.value] || '编码,名称,备注\n001,示例,')
