@@ -131,12 +131,13 @@ DB_DRIVER=postgres DB_DSN="host=localhost user=zhangyi password=*** dbname=zhang
 
 ## 📋 版本
 
-当前版本：v0.10.8
+当前版本：v0.10.9
 
 ## 📝 版本记录
 
 | 版本 | 日期 | 内容 |
 |------|------|------|
+| v0.10.9 | 2026-12-18 | 科目管理新增CSV导入/导出；导入时已存在编码自动忽略并汇总提示，不中断整批导入 |
 | v0.10.8 | 2026-12-18 | 修复科目树刷新后消失（科目编码唯一校验 + 前端科目树重复编码/孤立节点容错）；清理账套重复科目数据；同步模板改为v2模板优先，修复房地产业账套同步500；辅助核算新增“门店”(store)维度，支持系统设置/科目/凭证/导入导出，voucher_items新增aux_store_id列 |
 | v0.10.7 | 2026-09-05 | 凭证管理UX优化：删除行按钮hover显示删除文字；凭证上下切换查看/编辑弹窗导航；新增凭证日期默认对齐账期最后一天；备份恢复改为VACUUM INTO二进制备份并兼容旧SQL dump |
 | v0.10.6 | 2026-07-03 | 权限系统修复：登录返回book_permissions；listBooks按book_users过滤账套可见性；修复c.GetInt类型不匹配导致普通用户看不到账套；前端book store新增isAdmin/canWrite权限控制；所有页面写操作按钮加v-if权限守卫；系统设置管理tab仅admin可见；对抗性审查修复：listBooks显式类型断言、DB错误检查、App.vue onMounted try-catch、日志清理上限 |

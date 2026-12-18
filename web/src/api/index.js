@@ -64,6 +64,8 @@ export const accountApi = {
   create: (bookId, data) => http.post(`/api/books/${bookId}/accounts`, data),
   update: (bookId, acid, data) => http.put(`/api/books/${bookId}/accounts/${acid}`, data),
   delete: (bookId, acid) => http.delete(`/api/books/${bookId}/accounts/${acid}`),
+  exportUrl: (bookId) => `/api/books/${bookId}/accounts/export`,
+  import: (bookId, data) => http.post(`/api/books/${bookId}/accounts/import`, data),
 }
 
 export const voucherApi = {

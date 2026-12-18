@@ -103,6 +103,7 @@ func RegisterRoutes(r *gin.Engine, db *gorm.DB) {
 			// 只读接口
 			bookScoped.GET("/accounts", listAccounts(db))
 			bookScoped.GET("/accounts/tree", getAccountTree(db))
+			bookScoped.GET("/accounts/export", exportAccounts(db))
 			bookScoped.GET("/vouchers", listVouchers(db))
 			bookScoped.GET("/vouchers/:vid", getVoucher(db))
 			bookScoped.GET("/vouchers/export", exportVouchers(db))
@@ -159,6 +160,7 @@ func RegisterRoutes(r *gin.Engine, db *gorm.DB) {
 		{
 			// 科目
 			bookWritable.POST("/accounts", createAccount(db))
+			bookWritable.POST("/accounts/import", importAccounts(db))
 			bookWritable.PUT("/accounts/:acid", updateAccount(db))
 			bookWritable.DELETE("/accounts/:acid", deleteAccount(db))
 			bookWritable.POST("/accounts/dedup", func(c *gin.Context) {

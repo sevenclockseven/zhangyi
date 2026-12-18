@@ -3,6 +3,23 @@
     <div class="page-header">
       <h2>科目管理</h2>
       <div class="header-actions">
+        <el-button @click="exportAccounts" :disabled="!currentBook" size="small">
+          <el-icon><Download /></el-icon>导出
+        </el-button>
+        <el-upload
+          v-if="canWrite"
+          :action="importUrl"
+          :headers="uploadHeaders"
+          :show-file-list="false"
+          :on-success="onImportSuccess"
+          :on-error="onImportError"
+          accept=".csv"
+          style="display: inline-block"
+        >
+          <el-button size="small" :disabled="!currentBook">
+            <el-icon><Upload /></el-icon>导入
+          </el-button>
+        </el-upload>
         <el-button @click="syncTemplate" :disabled="!currentBook" type="success" plain size="small" v-if="canWrite">
           <el-icon><Refresh /></el-icon>同步模板
         </el-button>
@@ -111,12 +128,13 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useBookStore } from '../stores/book'
 import { useRoute } from 'vue-router'
 import { useMobile } from '../composables/useMobile'
 import { accountApi, bookApi } from '../api'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Refresh, Plus, Download, Upload } from '@element-plus/icons-vue'
 
 const { isMobile } = useMobile()
 const { currentBookId: currentBook, books, setCurrentBook, canWrite } = useBookStore()
@@ -210,6 +228,44 @@ const syncTemplate = async () => {
     ElMessage.success('同步成功')
     loadAccounts()
   } catch (e) { ElMessage.error('同步失败') }
+}
+
+const importUrl = computed(() => `/api/books/${currentBook.value}/accounts/import`)
+const uploadHeaders = computed(() => ({
+  Authorization: `Bearer ${localStorage.getItem('token')}`
+}))
+
+const exportAccounts = () => {
+  if (!currentBook.value) return
+  const url = accountApi.exportUrl(currentBook.value)
+  window.open(`${url}?token=${localStorage.getItem('token')}`, '_blank')
+}
+
+const onImportSuccess = (resp) => {
+  const data = resp || {}
+  const summary = data.message || `导入完成：新增 ${data.created || 0} 条，忽略已存在 ${data.skipped || 0} 条，失败 ${data.failed || 0} 条`
+  loadAccounts()
+  if (!data.skipped && !data.failed) {
+    ElMessage.success(summary)
+    return
+  }
+  const lines = [summary]
+  if (data.skipped_codes?.length) {
+    lines.push('', `已存在并忽略（${data.skipped} 条，最多显示 100 条）：`, data.skipped_codes.join('、'))
+  }
+  if (data.errors?.length) {
+    lines.push('', '失败明细（最多显示 100 条）：', data.errors.join('\n'))
+  }
+  ElMessageBox.alert(lines.join('\n'), '导入结果', { confirmButtonText: '知道了' })
+}
+
+const onImportError = (err) => {
+  let msg = '导入失败'
+  try {
+    const body = JSON.parse(err?.message || '{}')
+    if (body.error) msg = body.error
+  } catch (e) {}
+  ElMessage.error(msg)
 }
 
 watch(showAdd, (val) => {
