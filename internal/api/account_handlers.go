@@ -363,7 +363,7 @@ func importAccounts(db *gorm.DB) gin.HandlerFunc {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "读取文件失败"})
 			return
 		}
-		text := strings.TrimPrefix(string(content), "\xEF\xBB\xBF")
+		text := decodeUploadedText(content)
 		if strings.TrimSpace(text) == "" {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "文件内容为空"})
 			return

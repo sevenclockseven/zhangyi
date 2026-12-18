@@ -49,7 +49,7 @@ func main() {
 	r := gin.Default()
 
 	// API routes
-	api.AppVersion = "0.10.9"
+	api.AppVersion = "0.10.10"
 	api.RegisterRoutes(r, gormDB)
 
 	// Serve embedded frontend

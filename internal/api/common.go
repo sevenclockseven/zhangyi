@@ -1,13 +1,17 @@
 package api
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"os"
 	"regexp"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/sevenclockseven/zhangyi/internal/models"
+	"golang.org/x/text/encoding/simplifiedchinese"
+	"golang.org/x/text/encoding/unicode"
 	"gorm.io/gorm"
 )
 
@@ -226,6 +230,32 @@ func parseCSVLine(line string) []string {
 	}
 	fields = append(fields, strings.TrimSpace(current.String()))
 	return fields
+}
+
+// decodeUploadedText decodes CSV uploads from UTF-8, UTF-8 BOM, UTF-16 LE/BE, or GBK/GB18030.
+func decodeUploadedText(content []byte) string {
+	if len(content) == 0 {
+		return ""
+	}
+	if bytes.HasPrefix(content, []byte{0xEF, 0xBB, 0xBF}) {
+		return string(content[3:])
+	}
+	if bytes.HasPrefix(content, []byte{0xFF, 0xFE}) {
+		if out, err := unicode.UTF16(unicode.LittleEndian, unicode.UseBOM).NewDecoder().Bytes(content); err == nil {
+			return string(out)
+		}
+	}
+	if bytes.HasPrefix(content, []byte{0xFE, 0xFF}) {
+		if out, err := unicode.UTF16(unicode.BigEndian, unicode.UseBOM).NewDecoder().Bytes(content); err == nil {
+			return string(out)
+		}
+	}
+	if !utf8.Valid(content) {
+		if out, err := simplifiedchinese.GB18030.NewDecoder().Bytes(content); err == nil {
+			return string(out)
+		}
+	}
+	return string(content)
 }
 
 // evalFormula evaluates a report formula like JE('6602', '借') or QM('1002', '借')

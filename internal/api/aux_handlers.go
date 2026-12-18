@@ -1,6 +1,7 @@
 package api
 
 import (
+	"encoding/csv"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -247,26 +248,30 @@ func importAuxItems(db *gorm.DB) gin.HandlerFunc {
 			return
 		}
 
-		// Remove BOM if present
-		text := string(content)
-		if len(text) > 3 && text[:3] == "\xEF\xBB\xBF" {
-			text = text[3:]
+		text := decodeUploadedText(content)
+		if strings.TrimSpace(text) == "" {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "文件内容为空"})
+			return
 		}
-
-		lines := strings.Split(strings.TrimSpace(text), "\n")
-		if len(lines) < 2 {
+		reader := csv.NewReader(strings.NewReader(text))
+		reader.FieldsPerRecord = -1
+		reader.TrimLeadingSpace = true
+		records, err := reader.ReadAll()
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "CSV解析失败: " + err.Error()})
+			return
+		}
+		if len(records) < 2 {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "文件内容为空"})
 			return
 		}
 
 		// Skip header
 		var created, updated, skipped int
-		for i, line := range lines[1:] {
-			line = strings.TrimSpace(line)
-			if line == "" {
-				continue
+		for _, fields := range records[1:] {
+			for j := range fields {
+				fields[j] = strings.TrimSpace(fields[j])
 			}
-			fields := parseCSVLine(line)
 			if len(fields) < 2 {
 				skipped++
 				continue
@@ -424,7 +429,6 @@ func importAuxItems(db *gorm.DB) gin.HandlerFunc {
 				})
 				updated++
 			}
-			_ = i
 		}
 
 		c.JSON(http.StatusOK, gin.H{
